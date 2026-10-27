@@ -36,6 +36,30 @@ If the API and client use different subdomains of the same domain in
 production, set `SESSION_COOKIE_DOMAIN` to their shared parent domain (for
 example, `.example.com`) so the browser sends the HttpOnly cookie to both.
 
+### GitHub App repository setup
+
+Configure `GITHUB_APP_ID`, `GITHUB_APP_SLUG`, and `GITHUB_APP_PRIVATE_KEY`
+with the GitHub App credentials. Set the GitHub App's setup URL to
+`<API_ORIGIN>/api/v1/repositories/github/setup` and grant it repository
+metadata read and contents read permissions. The OAuth sign-in asks for
+`read:org` so the setup callback can verify organization-admin access.
+The user's OAuth token is encrypted at rest and is kept with the API session.
+Use a random `SESSION_SECRET` of at least 32 characters. Users must already be signed in
+to Schema Guard before opening `GET /api/v1/repositories/github/install`.
+That endpoint redirects to GitHub and binds the setup callback to the signed-in
+user.
+
+After installation, `GET /api/v1/repositories/installations` lists that user's
+active installations. Fetch repositories with
+`GET /api/v1/repositories/authorized-repositories?installation_id=<id>&page=1&limit=10`;
+`limit` defaults to 10 and can be increased up to 100. The response includes
+`has_more` for loading later pages. Grant a repository using
+`POST /api/v1/repositories/` with its installation ID and GitHub repository ID.
+Include `openapi_path` to capture its first snapshot immediately, or configure
+it later with `PUT /api/v1/repositories/{repository_id}/openapi-path`. The
+configured file must be a UTF-8 OpenAPI 2.0 or 3.x JSON/YAML document no larger
+than 1 MB.
+
 ## Development
 Complete guide on workarounds during development and improvement of the api
 

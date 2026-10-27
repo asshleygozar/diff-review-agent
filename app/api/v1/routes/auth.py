@@ -14,6 +14,10 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.db.database_session import get_session
 from app.models.user import User, UserSession
+from app.util.encrypt_github_token import (
+    decrypt_github_access_token,
+    encrypt_github_access_token,
+)
 from app.util.hash_token import hash_token
 
 authRouter = APIRouter()
@@ -36,6 +40,7 @@ def github_login():
     params = {
         "client_id": settings.GITHUB_CLIENT_ID,
         "redirect_uri": settings.github_callback_url,
+        "scope": "read:org",
         "state": state,
         "code_challenge": challenge,
         "code_challenge_method": "S256",
@@ -127,6 +132,7 @@ def github_callback(
     db_session = UserSession(
         user_id=user.id,
         token_hash=hash_token(session_token),
+        github_access_token_encrypted=encrypt_github_access_token(access_token),
         expires_at=datetime.now(timezone.utc)
         + timedelta(days=SESSION_DAYS),
     )
@@ -178,6 +184,34 @@ def get_current_user(
         raise HTTPException(401, "User not found")
 
     return user
+
+
+def get_github_access_token(
+    schema_guard_session: str | None = Cookie(default=None),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+) -> str:
+    if not schema_guard_session:
+        raise HTTPException(401, "Not authenticated")
+
+    record = db.scalar(
+        select(UserSession).where(
+            UserSession.token_hash == hash_token(schema_guard_session),
+            UserSession.user_id == user.id,
+        )
+    )
+    if not record or not record.github_access_token_encrypted:
+        raise HTTPException(
+            status_code=401,
+            detail="Reconnect your GitHub account to continue.",
+        )
+    try:
+        return decrypt_github_access_token(record.github_access_token_encrypted)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=401,
+            detail="Reconnect your GitHub account to continue.",
+        ) from error
 
 
 @authRouter.get("/me")

@@ -16,8 +16,11 @@ class AppSettings(BaseSettings):
     DATABASE_URL: str = Field(default=..., min_length=3)
     GITHUB_CLIENT_ID: str = Field(default=..., min_length=3)
     GITHUB_CLIENT_SECRET: str = Field(default=..., min_length=3)
+    GITHUB_APP_ID: str | None = None
+    GITHUB_APP_SLUG: str | None = None
+    GITHUB_APP_PRIVATE_KEY: str | None = None
     API_ORIGIN: str = Field(default="http://localhost:8000", min_length=1)
-    SESSION_SECRET: str = Field(default=..., min_length=3)
+    SESSION_SECRET: str = Field(default=..., min_length=32)
     SESSION_COOKIE_DOMAIN: str | None = None
     FRONTEND_ORIGIN: str = Field(default="http://localhost:3000", min_length=1)
 
@@ -82,6 +85,20 @@ class AppSettings(BaseSettings):
         ):
             raise ValueError("SESSION_COOKIE_DOMAIN must be a valid cookie domain.")
         return f".{domain}"
+
+    @field_validator("GITHUB_APP_ID")
+    @classmethod
+    def validate_github_app_id(cls, value: str | None) -> str | None:
+        if value is not None and not re.fullmatch(r"[0-9]+", value):
+            raise ValueError("GITHUB_APP_ID must contain only digits.")
+        return value
+
+    @field_validator("GITHUB_APP_SLUG")
+    @classmethod
+    def validate_github_app_slug(cls, value: str | None) -> str | None:
+        if value is not None and not re.fullmatch(r"[A-Za-z0-9-]+", value):
+            raise ValueError("GITHUB_APP_SLUG must be a valid GitHub App slug.")
+        return value
 
     @property
     def github_callback_url(self) -> str:

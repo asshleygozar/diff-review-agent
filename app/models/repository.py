@@ -108,6 +108,11 @@ class Repository(Base):
         default=False,
         nullable=False,
     )
+    is_selected: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        nullable=False,
+    )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
