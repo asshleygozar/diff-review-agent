@@ -1,6 +1,17 @@
 # Schema Guard API
 An AI powered Database Schema Intelligence Platform designed to detect breaking database schema changes and provide warnings, analysis, recommendation, and feedback to automate schema detection changes.
 
+To ensure structured and effective demonstration of the underlying technologies and system architecture, I use C4 Model to document the schema guard system.
+
+## System Context
+![System Context](docs/images/schema_guard_context_diagram.webp)
+
+This system context diagram represents the high-level representation of the schema guard system. It shows the big picture along with its components. As you can see, the Schema guard user is a Developer. The Developer interacts with the main application which is the Database Schema System.
+
+The Database Schema System interacts with external system such as the AI System for analyzing and suggesting migration strategies regarding breaking changes and Code Repository System to fetch latest database schema code and send updates to the Database Schema System for any code changes.
+
+
+
 ## Technology Stack
 - **Backend**
     - Python
