@@ -38,7 +38,6 @@ class AuthorizedRepositoryRead(BaseModel):
     is_private: bool
     default_branch: str | None
     schema_guard_repository_id: UUID | None = None
-    is_selected: bool = False
     openapi_path: str | None = None
     monitoring_enabled: bool = False
     is_selected: bool = False
@@ -79,6 +78,7 @@ class RepositoryRead(BaseModel):
     default_branch: str | None
     openapi_path: str | None
     monitoring_enabled: bool
+    is_selected: bool
     granted_at: datetime
     revoked_at: datetime | None
     updated_at: datetime
